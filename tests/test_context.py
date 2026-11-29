@@ -6,9 +6,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harmonic_resonance.groove.context import detect_context, Scope
-from harmonic_resonance.groove.scaffold import create_artist_readme, create_song_scaffold, add_track_entry
 from harmonic_resonance.groove.catalog import load_song_tracks
+from harmonic_resonance.groove.context import Scope, detect_context
+from harmonic_resonance.groove.scaffold import (
+    add_track_entry,
+    create_song_scaffold,
+)
 
 
 class TestContext(unittest.TestCase):

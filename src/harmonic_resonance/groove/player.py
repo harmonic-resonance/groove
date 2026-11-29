@@ -16,7 +16,7 @@ import time
 import zlib
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Optional
 
 
 class SpectrumMode(str, Enum):
@@ -37,7 +37,7 @@ SPECTRUM_CYCLE = [
     SpectrumMode.SPECTROGRAM,
 ]
 
-MODE_LABELS: Dict[SpectrumMode, str] = {
+MODE_LABELS: dict[SpectrumMode, str] = {
     SpectrumMode.CQT: "Musical CQT Notes",
     SpectrumMode.WAVEFORM: "Full Song Waveform",
     SpectrumMode.FREQS: "EQ Frequency Bars",
@@ -57,7 +57,7 @@ def is_ffmpeg_available() -> bool:
     return shutil.which("ffmpeg") is not None
 
 
-def ensure_waveform_image(audio_path: Path, width: int = 1920, height: int = 1080) -> Optional[Path]:
+def ensure_waveform_image(audio_path: Path, width: int = 1920, height: int = 1080) -> Path | None:
     """
     Generate or retrieve a cached high-resolution full-song waveform PNG image using ffmpeg.
     Forces format=rgb24 to guarantee a solid black background without alpha transparency.
@@ -99,7 +99,7 @@ def ensure_waveform_image(audio_path: Path, width: int = 1920, height: int = 108
     return None
 
 
-PITCH_NAMES: Dict[str, int] = {
+PITCH_NAMES: dict[str, int] = {
     "c": 0, "c#": 1, "db": 1, "d♭": 1,
     "d": 2, "d#": 3, "eb": 3, "e♭": 3,
     "e": 4, "fb": 4, "f♭": 4, "e#": 5,
@@ -113,7 +113,7 @@ MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11]
 MINOR_INTERVALS = [0, 2, 3, 5, 7, 8, 10]
 
 
-def parse_musical_key(key_str: Optional[str]) -> Optional[Tuple[int, Set[int]]]:
+def parse_musical_key(key_str: str | None) -> tuple[int, set[int]] | None:
     """
     Parse a key string (e.g. 'E♭ minor', 'B major', 'F#m', 'C# minor / E major')
     into (root_pitch_class, set_of_scale_pitch_classes).
@@ -147,12 +147,12 @@ def parse_musical_key(key_str: Optional[str]) -> Optional[Tuple[int, Set[int]]]:
 
 
 def ensure_key_overlay_image(
-    musical_key: Optional[str],
+    musical_key: str | None,
     width: int = 1920,
     height: int = 1080,
     basefreq: float = 20.0152,
     endfreq: float = 20495.6,
-) -> Optional[Path]:
+) -> Path | None:
     """
     Generate or retrieve a cached transparent PNG with subtle vertical column highlights
     for the notes of the given musical key.
@@ -221,8 +221,8 @@ def get_lavfi_filter(
     duration: float = 0.0,
     width: int = 1920,
     height: int = 1080,
-    musical_key: Optional[str] = None,
-) -> Optional[str]:
+    musical_key: str | None = None,
+) -> str | None:
     """
     Construct the libavfilter complex string for mpv for the given mode rendered at 1080p.
     All visualizer modes:
@@ -291,10 +291,10 @@ def get_lavfi_filter(
 
 
 # Cache for waveform envelopes to prevent recomputing on repeated plays
-_WAVEFORM_CACHE: Dict[Path, List[float]] = {}
+_WAVEFORM_CACHE: dict[Path, list[float]] = {}
 
 
-def extract_waveform_envelope(audio_path: Path, num_bars: int = 60) -> List[float]:
+def extract_waveform_envelope(audio_path: Path, num_bars: int = 60) -> list[float]:
     """
     Extract normalized amplitude envelope peaks across the entire audio file using ffmpeg.
     Runs in ~0.05 seconds by downsampling audio to 1 kHz mono.
@@ -349,12 +349,12 @@ def extract_waveform_envelope(audio_path: Path, num_bars: int = 60) -> List[floa
 
 
 def render_waveform_ascii(
-    peaks: List[float],
+    peaks: list[float],
     progress_ratio: float = 0.0,
     width: int = 60,
     played_style: str = "bold cyan",
     unplayed_style: str = "dim white",
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     """
     Render a two-line representation of the full audio wave:
     Line 1: Amplitude envelope bars ( ▂▃▄▅▆▇█) with playhead markup.
@@ -409,7 +409,7 @@ class MpvPlayer:
         geometry: str = "1920x1080",
         loop: bool = False,
         duration: float = 0.0,
-        musical_key: Optional[str] = None,
+        musical_key: str | None = None,
     ) -> None:
         self.audio_path = Path(audio_path).resolve()
         self.title = title
@@ -421,7 +421,7 @@ class MpvPlayer:
         self.musical_key = musical_key
 
         self.ipc_socket_path = f"/tmp/groove-mpv-{os.getpid()}-{int(time.time()*1000)%100000}.sock"
-        self.process: Optional[subprocess.Popen] = None
+        self.process: subprocess.Popen | None = None
         self._is_active = False
 
     def _detect_duration(self) -> float:
@@ -507,7 +507,7 @@ class MpvPlayer:
             self._is_active = False
             raise RuntimeError(f"Failed to launch mpv: {e}")
 
-    def _send_ipc_command(self, command: List[Any], timeout: float = 0.2) -> Optional[Any]:
+    def _send_ipc_command(self, command: list[Any], timeout: float = 0.2) -> Any | None:
         """Send a JSON command to mpv over its IPC unix socket."""
         if not self._is_active or not os.path.exists(self.ipc_socket_path):
             return None
@@ -541,7 +541,7 @@ class MpvPlayer:
                                     return None
                             except json.JSONDecodeError:
                                 continue
-                except socket.timeout:
+                except TimeoutError:
                     break
 
             return None
@@ -554,7 +554,7 @@ class MpvPlayer:
                 except Exception:
                     pass
 
-    def get_position(self) -> Tuple[float, float, bool]:
+    def get_position(self) -> tuple[float, float, bool]:
         """
         Get current playback position, total duration, and pause status.
         Returns: (time_pos_seconds, duration_seconds, is_paused)
@@ -663,10 +663,10 @@ class AudioPlayerManager:
     _instance: Optional["AudioPlayerManager"] = None
 
     def __init__(self) -> None:
-        self.active_player: Optional[MpvPlayer] = None
-        self.active_stem_name: Optional[str] = None
-        self.active_file_path: Optional[Path] = None
-        self.active_musical_key: Optional[str] = None
+        self.active_player: MpvPlayer | None = None
+        self.active_stem_name: str | None = None
+        self.active_file_path: Path | None = None
+        self.active_musical_key: str | None = None
         self.current_mode: SpectrumMode = SpectrumMode.CQT
         atexit.register(self.stop)
 
@@ -679,12 +679,12 @@ class AudioPlayerManager:
     def play(
         self,
         audio_path: Path,
-        stem_name: Optional[str] = None,
-        title: Optional[str] = None,
-        mode: Optional[SpectrumMode] = None,
+        stem_name: str | None = None,
+        title: str | None = None,
+        mode: SpectrumMode | None = None,
         loop: bool = False,
         duration: float = 0.0,
-        musical_key: Optional[str] = None,
+        musical_key: str | None = None,
     ) -> MpvPlayer:
         """Stop any active audio and immediately play the requested track."""
         self.stop()
@@ -711,9 +711,9 @@ class AudioPlayerManager:
     def toggle_play(
         self,
         audio_path: Path,
-        stem_name: Optional[str] = None,
-        title: Optional[str] = None,
-        musical_key: Optional[str] = None,
+        stem_name: str | None = None,
+        title: str | None = None,
+        musical_key: str | None = None,
     ) -> bool:
         """
         Toggle playback:
@@ -752,7 +752,7 @@ class AudioPlayerManager:
         """Check if audio is actively playing."""
         return self.active_player is not None and self.active_player.is_running()
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Return status dictionary for UI updates."""
         if not self.is_playing() or not self.active_player:
             return {

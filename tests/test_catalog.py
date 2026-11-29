@@ -3,7 +3,12 @@ test_catalog.py - Unit tests for the groove catalog.
 """
 
 import unittest
-from harmonic_resonance.groove.catalog import CATALOG, get_song, list_songs, load_sources_from_csv
+
+from harmonic_resonance.groove.catalog import (
+    get_song,
+    list_songs,
+    load_sources_from_csv,
+)
 
 
 class TestCatalog(unittest.TestCase):
@@ -71,7 +76,7 @@ class TestCatalog(unittest.TestCase):
         self.assertIn("vocals", stem_names)
 
     def test_list_albums(self):
-        from harmonic_resonance.groove.catalog import list_albums, get_album
+        from harmonic_resonance.groove.catalog import list_albums
         albums = list_albums()
         self.assertGreaterEqual(len(albums), 3)
         album_ids = [a.id for a in albums]

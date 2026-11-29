@@ -4,7 +4,6 @@ Displays artist summary cards and lists albums.
 """
 
 from pathlib import Path
-from typing import Optional
 
 from rich.text import Text
 from textual.app import ComposeResult
@@ -71,7 +70,7 @@ class ArtistScreen(Screen):
             artist=artist_slug,
         )
         self.albums = []
-        self.current_sort_key: Optional[ColumnKey] = None
+        self.current_sort_key: ColumnKey | None = None
         self.current_sort_reverse: bool = False
 
     def compose(self) -> ComposeResult:
@@ -218,7 +217,7 @@ class ArtistScreen(Screen):
         if not self.table.columns:
             return
 
-        def handle_sort(selected_key: Optional[ColumnKey]) -> None:
+        def handle_sort(selected_key: ColumnKey | None) -> None:
             if not selected_key:
                 return
             reverse = not self.current_sort_reverse if self.current_sort_key == selected_key else True

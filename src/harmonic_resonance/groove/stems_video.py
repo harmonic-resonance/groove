@@ -12,8 +12,9 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 from .downloader import build_yt_dlp_command
 
@@ -65,7 +66,7 @@ def slugify_stem_name(name: str) -> str:
     return s or "stem"
 
 
-def parse_description_timestamps(description: str, total_duration: float = 0.0) -> List[Dict[str, Any]]:
+def parse_description_timestamps(description: str, total_duration: float = 0.0) -> list[dict[str, Any]]:
     """
     Extract chapters/timestamps from video description text.
     Matches lines like:
@@ -88,7 +89,7 @@ def parse_description_timestamps(description: str, total_duration: float = 0.0) 
         re.MULTILINE,
     )
 
-    found: List[Dict[str, Any]] = []
+    found: list[dict[str, Any]] = []
 
     for line in description.splitlines():
         line_clean = line.strip()
@@ -125,19 +126,19 @@ def parse_description_timestamps(description: str, total_duration: float = 0.0) 
 
     # Sort by start time and deduplicate
     found.sort(key=lambda x: x["start_time"])
-    unique: List[Dict[str, Any]] = []
+    unique: list[dict[str, Any]] = []
     for item in found:
         if not unique or abs(item["start_time"] - unique[-1]["start_time"]) > 1.0:
             unique.append(item)
 
     # Calculate end times and durations
-    chapters: List[Dict[str, Any]] = []
+    chapters: list[dict[str, Any]] = []
     for i, ch in enumerate(unique):
         start = ch["start_time"]
         if i + 1 < len(unique):
             end = unique[i + 1]["start_time"]
         else:
-            end = total_duration if total_duration > start else start
+            end = max(start, total_duration)
         dur = max(0.0, end - start)
         chapters.append({
             "index": i + 1,
@@ -156,8 +157,8 @@ def parse_description_timestamps(description: str, total_duration: float = 0.0) 
 
 def inspect_stems_video(
     url_or_id: str,
-    logger: Optional[Callable[[str], None]] = None,
-) -> Dict[str, Any]:
+    logger: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
     """
     Inspect a YouTube video containing stems/chapters.
     Fetches video metadata, extracted chapters, and description timestamps using yt-dlp.
@@ -197,13 +198,13 @@ def inspect_stems_video(
 
     # 1. Check embedded YouTube chapters
     raw_chapters = data.get("chapters") or []
-    chapters: List[Dict[str, Any]] = []
+    chapters: list[dict[str, Any]] = []
 
     if raw_chapters:
         for i, ch in enumerate(raw_chapters):
             ch_title = ch.get("title", f"Stem {i+1}")
             start = float(ch.get("start_time", 0.0))
-            end = float(ch.get("end_time", duration if duration > start else start))
+            end = float(ch.get("end_time", max(start, duration)))
             dur = max(0.0, end - start)
             chapters.append({
                 "index": i + 1,
@@ -237,7 +238,7 @@ def inspect_stems_video(
     }
 
 
-def format_stems_inspection_report(info: Dict[str, Any]) -> str:
+def format_stems_inspection_report(info: dict[str, Any]) -> str:
     """Format the inspection results as a markdown / terminal report."""
     lines = [
         f"# Video Stems Inspection: {info['title']}",
@@ -266,8 +267,8 @@ def slice_stems_video(
     audio_format: str = "webm",
     update_tracks_csv: bool = True,
     keep_source_audio: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
-) -> List[Path]:
+    logger: Callable[[str], None] | None = None,
+) -> list[Path]:
     """
     Download a video containing multiple isolated tracks and slice it into individual stem files
     based on detected chapter markers and timestamps.
@@ -303,7 +304,7 @@ def slice_stems_video(
             raise RuntimeError(f"Failed to download source audio: {res.stderr.decode('utf-8', errors='replace')}")
 
     # 2. Slice each chapter
-    sliced_paths: List[Path] = []
+    sliced_paths: list[Path] = []
     for ch in chapters:
         idx = ch["index"]
         slug = ch["slug"]

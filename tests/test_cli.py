@@ -3,6 +3,7 @@ test_cli.py - Unit tests for CLI parser.
 """
 
 import unittest
+
 from harmonic_resonance.groove.cli import build_parser
 
 

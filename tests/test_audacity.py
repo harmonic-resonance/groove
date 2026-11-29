@@ -6,15 +6,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harmonic_resonance.groove.catalog import get_song
 from harmonic_resonance.groove.audacity import (
-    generate_launch_script,
-    extract_offsets_from_aup4,
     calculate_relative_offsets,
+    extract_offsets_from_aup4,
+    generate_launch_script,
     get_audio_duration,
-    pad_track_audio,
     pad_song_tracks,
+    pad_track_audio,
 )
+from harmonic_resonance.groove.catalog import get_song
 
 
 class TestAudacity(unittest.TestCase):
@@ -74,8 +74,8 @@ class TestAudacity(unittest.TestCase):
             self.assertAlmostEqual(offsets["03_clavinets"], 0.0, places=4)
 
     def test_pad_track_audio(self):
-        import wave
         import struct
+        import wave
 
         # Create a 1.0 second silent WAV file at 44100Hz 16-bit stereo
         wav_path = self.base_dir / "test_tone.wav"
@@ -106,7 +106,6 @@ class TestAudacity(unittest.TestCase):
 
     def test_pad_song_tracks(self):
         import wave
-        import struct
 
         song_dir = self.base_dir / "dummy_song"
         song_dir.mkdir()
@@ -139,9 +138,9 @@ class TestAudacity(unittest.TestCase):
         self.assertTrue((raw_dir / "01_drums.wav").exists())
 
     def test_pad_track_audio_webm(self):
-        import wave
         import struct
         import subprocess
+        import wave
 
         # First make a small 1.0s WAV then convert to WebM
         wav_path = self.base_dir / "sample.wav"

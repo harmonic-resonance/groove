@@ -6,10 +6,11 @@ maintain album track sequencing, and scaffold full song studies.
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
-from .catalog import TRACK_FIELDS, load_song_tracks, save_song_tracks
+from .catalog import load_song_tracks, save_song_tracks
 from .downloader import build_yt_dlp_command
 
 
@@ -24,7 +25,7 @@ def slugify(text: str) -> str:
     return s
 
 
-def format_duration(seconds: Optional[int]) -> str:
+def format_duration(seconds: int | None) -> str:
     """Format seconds into M:SS or H:MM:SS."""
     if not seconds:
         return "0:00"
@@ -35,7 +36,7 @@ def format_duration(seconds: Optional[int]) -> str:
     return f"{m}:{s:02d}"
 
 
-def parse_youtube_description(description: str) -> Dict[str, Any]:
+def parse_youtube_description(description: str) -> dict[str, Any]:
     """
     Parse an auto-generated YouTube track description into structured metadata.
     Extracts release date, copyright holder, and personnel/credits roles.
@@ -51,7 +52,7 @@ def parse_youtube_description(description: str) -> Dict[str, Any]:
     lines = [line.strip() for line in description.splitlines() if line.strip()]
     release_date = ""
     copyright_line = ""
-    credits: Dict[str, List[str]] = {}
+    credits: dict[str, list[str]] = {}
 
     for line in lines:
         if line.startswith("℗") or line.startswith("(P)") or "UMG Recordings" in line:
@@ -90,8 +91,8 @@ def parse_youtube_description(description: str) -> Dict[str, Any]:
 
 def fetch_playlist_details(
     playlist_url: str,
-    logger: Optional[Callable[[str], None]] = None,
-) -> Dict[str, Any]:
+    logger: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
     """
     Fetch all video metadata and descriptions for a YouTube playlist using yt-dlp.
     """
@@ -113,7 +114,7 @@ def fetch_playlist_details(
     if logger:
         logger(f"Found [bold green]{len(entries_raw)}[/bold green] tracks on '{playlist_title}'")
 
-    tracks: List[Dict[str, Any]] = []
+    tracks: list[dict[str, Any]] = []
     for idx, entry in enumerate(entries_raw, 1):
         vid = entry.get("id")
         title = entry.get("title", f"Track {idx}")
@@ -164,7 +165,7 @@ def download_full_song_reference(
     url: str,
     audio_format: str = "webm",
     force: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
+    logger: Callable[[str], None] | None = None,
 ) -> Path:
     """
     Download raw, unpadded full song reference audio directly from YouTube.
@@ -210,14 +211,14 @@ def download_full_song_reference(
 
 def collect_playlist(
     playlist_url: str,
-    base_dir: Optional[Path] = None,
-    artist_slug: Optional[str] = None,
-    album_slug: Optional[str] = None,
+    base_dir: Path | None = None,
+    artist_slug: str | None = None,
+    album_slug: str | None = None,
     download_audio: bool = True,
     audio_format: str = "webm",
     force_download: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
-) -> Dict[str, Any]:
+    logger: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
     """
     Collect all songs from a YouTube playlist into the Groove library:
     - Maintains strict album track sequence (1..N) in album.yaml and README.md.
@@ -246,7 +247,7 @@ def collect_playlist(
 
     # 1. Update or create album.yaml
     album_yaml_path = album_dir / "album.yaml"
-    album_data: Dict[str, Any] = {}
+    album_data: dict[str, Any] = {}
     if album_yaml_path.exists():
         try:
             import yaml
@@ -332,7 +333,7 @@ def collect_playlist(
     }
 
 
-def _update_album_readme(readme_path: Path, album_data: Dict[str, Any], tracks: List[Dict[str, Any]]):
+def _update_album_readme(readme_path: Path, album_data: dict[str, Any], tracks: list[dict[str, Any]]):
     """Ensure album README.md includes the ordered tracklist."""
     title = album_data.get("title", "Album Study")
     artist = album_data.get("artist", "")
@@ -374,7 +375,7 @@ def _update_album_readme(readme_path: Path, album_data: Dict[str, Any], tracks: 
     readme_path.write_text(new_content, encoding="utf-8")
 
 
-def _setup_song_tracks_csv(song_dir: Path, track: Dict[str, Any]):
+def _setup_song_tracks_csv(song_dir: Path, track: dict[str, Any]):
     """Ensure track 0 is registered with official audio reference in tracks.csv."""
     records = load_song_tracks(song_dir)
     found_track_0 = False
@@ -410,7 +411,7 @@ def _setup_song_tracks_csv(song_dir: Path, track: Dict[str, Any]):
     save_song_tracks(song_dir, records)
 
 
-def _setup_song_readme(song_dir: Path, track: Dict[str, Any], album_data: Dict[str, Any]):
+def _setup_song_readme(song_dir: Path, track: dict[str, Any], album_data: dict[str, Any]):
     """Generate or enrich song README.md with YouTube descriptions and personnel credits."""
     readme_path = song_dir / "README.md"
     parsed_desc = track.get("parsed_description", {})
@@ -480,7 +481,7 @@ Detailed breakdown of the kick, snare, bass, and keyboard interplay for {track['
     readme_path.write_text(content, encoding="utf-8")
 
 
-def _setup_song_chords(song_dir: Path, track: Dict[str, Any], album_data: Dict[str, Any]):
+def _setup_song_chords(song_dir: Path, track: dict[str, Any], album_data: dict[str, Any]):
     """Scaffold chords.csml if not present."""
     csml_path = song_dir / "chords.csml"
     if not csml_path.exists():

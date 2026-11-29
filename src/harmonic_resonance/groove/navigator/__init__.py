@@ -8,7 +8,7 @@ from typing import Optional
 from .app import GrooveNavigator
 
 
-def run_navigator(start_dir: Optional[Path] = None) -> None:
+def run_navigator(start_dir: Path | None = None) -> None:
     """Launch the Groove Navigator application."""
     app = GrooveNavigator(start_dir=start_dir)
     app.run()

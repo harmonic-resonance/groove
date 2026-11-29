@@ -4,7 +4,6 @@ Displays production metadata, studios, gear, and lists songs on the album.
 """
 
 from pathlib import Path
-from typing import Optional
 
 from rich.text import Text
 from textual.app import ComposeResult
@@ -17,7 +16,6 @@ from textual.widgets._data_table import ColumnKey
 from ...context import GrooveContext, Scope
 from ..sort_modal import SortModal
 from ..viewers import ContentModal
-from .catalog_screen import _format_time
 
 
 class AlbumScreen(Screen):
@@ -76,7 +74,7 @@ class AlbumScreen(Screen):
         )
         self.songs = []
         self.all_albums = []
-        self.current_sort_key: Optional[ColumnKey] = None
+        self.current_sort_key: ColumnKey | None = None
         self.current_sort_reverse: bool = False
 
     def compose(self) -> ComposeResult:
@@ -247,7 +245,7 @@ class AlbumScreen(Screen):
         if not self.table.columns:
             return
 
-        def handle_sort(selected_key: Optional[ColumnKey]) -> None:
+        def handle_sort(selected_key: ColumnKey | None) -> None:
             if not selected_key:
                 return
             reverse = not self.current_sort_reverse if self.current_sort_key == selected_key else True

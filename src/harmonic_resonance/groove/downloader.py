@@ -2,16 +2,15 @@
 downloader.py - Audio extraction and stem management using yt-dlp and ffmpeg.
 """
 
-import os
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, List, Optional
 
 from .catalog import Song, Stem
 
 
-def get_song_directory(song: Song, base_dir: Optional[Path] = None) -> Path:
+def get_song_directory(song: Song, base_dir: Path | None = None) -> Path:
     """Return the output directory path for a song's stems."""
     if base_dir is None:
         base_dir = Path("tracks")
@@ -31,7 +30,7 @@ def build_yt_dlp_command(
     source_or_query: str,
     output_template: str,
     audio_format: str = "webm",
-) -> List[str]:
+) -> list[str]:
     """
     Construct the command line arguments for yt-dlp to download audio.
     For 'webm', downloads native YouTube WebM Opus stream directly without re-encoding.
@@ -77,7 +76,7 @@ def download_stem(
     output_dir: Path,
     audio_format: str = "webm",
     dry_run: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
+    logger: Callable[[str], None] | None = None,
 ) -> Path:
     """
     Download or extract a single stem for a song.
@@ -133,7 +132,7 @@ def download_stem(
     return target_path
 
 
-def trim_stem_audio(audio_path: Path, start_time: str, end_time: Optional[str] = None):
+def trim_stem_audio(audio_path: Path, start_time: str, end_time: str | None = None):
     """Trim an audio file in-place or via a temp file using ffmpeg."""
     temp_path = audio_path.with_name(f"temp_{audio_path.name}")
     cmd = ["ffmpeg", "-y", "-ss", start_time]
@@ -147,18 +146,18 @@ def trim_stem_audio(audio_path: Path, start_time: str, end_time: Optional[str] =
 
 def download_song_stems(
     song: Song,
-    base_dir: Optional[Path] = None,
+    base_dir: Path | None = None,
     audio_format: str = "webm",
     dry_run: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
-) -> List[Path]:
+    logger: Callable[[str], None] | None = None,
+) -> list[Path]:
     """
     Download all isolated stems for a given song.
     
     Returns a list of local audio file paths.
     """
     song_dir = get_song_directory(song, base_dir)
-    downloaded_paths: List[Path] = []
+    downloaded_paths: list[Path] = []
 
     if logger:
         logger(f"[bold green]Starting stem retrieval for '{song.title}' by {song.artist}[/bold green]")
@@ -211,7 +210,7 @@ def detect_silence_segments(
     audio_path: Path,
     noise_db: str = "-30dB",
     min_duration: float = 1.5,
-) -> List[dict]:
+) -> list[dict]:
     """
     Detect silent gaps and return active sound segments in an audio file using ffmpeg.
     """
@@ -243,10 +242,10 @@ def detect_silence_segments(
 
 def slice_audio_file(
     audio_path: Path,
-    slices: List[dict],
+    slices: list[dict],
     output_dir: Path,
-    logger: Optional[Callable[[str], None]] = None,
-) -> List[Path]:
+    logger: Callable[[str], None] | None = None,
+) -> list[Path]:
     """
     Slice an audio file into multiple stem files based on start times and durations.
     Each slice dict should have:
@@ -255,7 +254,7 @@ def slice_audio_file(
       - 'duration': duration string or seconds (e.g. 226.078)
     """
     output_dir.mkdir(parents=True, exist_ok=True)
-    created: List[Path] = []
+    created: list[Path] = []
 
     for s in slices:
         out_name = s["name"]
@@ -293,7 +292,7 @@ def apply_audio_offset(
     audio_path: Path,
     lead_in_trim: float = 0.0,
     pad_delay: float = 0.0,
-    logger: Optional[Callable[[str], None]] = None,
+    logger: Callable[[str], None] | None = None,
 ) -> Path:
     """
     Apply lead-in trimming and/or delay padding to an audio file so it aligns
@@ -339,20 +338,20 @@ def apply_audio_offset(
 
 def regenerate_song_from_sources(
     song_id: str,
-    base_dir: Optional[Path] = None,
+    base_dir: Path | None = None,
     audio_format: str = "webm",
     dry_run: bool = False,
     force: bool = False,
-    logger: Optional[Callable[[str], None]] = None,
-) -> List[Path]:
+    logger: Callable[[str], None] | None = None,
+) -> list[Path]:
     """
     Regenerate all tracks for a song directly from sources.csv:
     1. Downloads reference track (00_full_song.wav) and isolated stems.
     2. Applies lead_in_trim and pad_delay offsets so all tracks are time-aligned.
     3. Generates the Audacity 4 launch script (launch.sh).
     """
-    from .catalog import load_tracks_from_csv, get_song
     from .audacity import get_audio_duration, pad_track_audio
+    from .catalog import get_song, load_tracks_from_csv
 
     song_records = load_tracks_from_csv(song_id=song_id)
     if not song_records:
@@ -372,7 +371,7 @@ def regenerate_song_from_sources(
         logger(f"[bold green]Regenerating multitrack session for '{title}'[/bold green]")
         logger(f"Target directory: {song_dir}")
 
-    generated_paths: List[Path] = []
+    generated_paths: list[Path] = []
     song_records = sorted(song_records, key=lambda r: int(r.get("track_number", 0)))
 
     # Step 1: Download missing tracks

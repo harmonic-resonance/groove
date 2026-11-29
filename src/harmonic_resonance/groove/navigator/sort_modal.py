@@ -3,11 +3,11 @@ sort_modal.py - Modal screen for selecting a DataTable column to sort.
 Directly adapted from Seer Navigator.
 """
 
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Optional
 
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Container, Vertical
+from textual.containers import Container
 from textual.screen import ModalScreen
 from textual.widgets import Label, ListItem, ListView
 from textual.widgets._data_table import ColumnKey
@@ -64,12 +64,12 @@ class SortModal(ModalScreen[Optional[ColumnKey]]):
 
     def __init__(
         self,
-        columns: Dict[ColumnKey, object],
+        columns: dict[ColumnKey, object],
         *args,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
-        self.column_options: List[Tuple[str, ColumnKey]] = []
+        self.column_options: list[tuple[str, ColumnKey]] = []
 
         for col_key, column_obj in columns.items():
             column_label = "Unknown"

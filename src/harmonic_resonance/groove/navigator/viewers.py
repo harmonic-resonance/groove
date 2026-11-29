@@ -2,14 +2,12 @@
 viewers.py - Modal viewers for Groove chord sheets (CSML) and musicological studies (Markdown).
 """
 
-from pathlib import Path
-from typing import Optional
 
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Vertical, ScrollableContainer
+from textual.containers import ScrollableContainer, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Header, Footer, Label, Markdown, Static
+from textual.widgets import Label, Markdown, Static
 
 
 class ContentModal(ModalScreen):

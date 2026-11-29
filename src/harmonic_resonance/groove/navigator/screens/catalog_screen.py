@@ -4,10 +4,8 @@ Directly modeled on Seer Navigator's SessionsScreen.
 """
 
 from pathlib import Path
-from typing import Optional
 
 from rich.text import Text
-from textual import log
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Grid, Vertical
@@ -78,7 +76,7 @@ class CatalogScreen(Screen):
         self.tracks_dir = Path(tracks_dir).absolute()
         self.ctx = GrooveContext(scope=Scope.ROOT, cwd=self.tracks_dir, tracks_dir=self.tracks_dir)
         self.artists = []
-        self.current_sort_key: Optional[ColumnKey] = None
+        self.current_sort_key: ColumnKey | None = None
         self.current_sort_reverse: bool = False
 
     def compose(self) -> ComposeResult:
@@ -204,7 +202,7 @@ class CatalogScreen(Screen):
         if not self.table.columns:
             return
 
-        def handle_sort(selected_key: Optional[ColumnKey]) -> None:
+        def handle_sort(selected_key: ColumnKey | None) -> None:
             if not selected_key:
                 return
             reverse = not self.current_sort_reverse if self.current_sort_key == selected_key else True

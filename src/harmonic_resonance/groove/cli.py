@@ -5,50 +5,44 @@ cli.py - Rich, context-aware command-line interface for Groove.
 import argparse
 import sys
 from pathlib import Path
-from typing import Optional, Tuple
 
 try:
     from rich.console import Console
-    from rich.table import Table
-    from rich.panel import Panel
     from rich.markdown import Markdown
+    from rich.panel import Panel
+    from rich.table import Table
     console = Console()
 except ImportError:
     console = None
 
 
-from .context import detect_context, Scope, GrooveContext
-from .catalog import (
-    CATALOG,
-    Song,
-    get_song,
-    list_songs,
-    load_tracks_from_csv,
-    load_song_tracks,
-    save_song_tracks,
-    TRACK_FIELDS,
-)
-from .downloader import (
-    download_song_stems,
-    get_song_directory,
-    slice_audio_file,
-    regenerate_song_from_sources,
-)
 from .audacity import (
     extract_offsets_from_aup4,
     get_audio_duration,
-    pad_track_audio,
-    pad_song_tracks,
-    launch_audacity,
     open_song_in_audacity,
+    pad_song_tracks,
+)
+from .catalog import (
+    Song,
+    get_song,
+    list_songs,
+    load_song_tracks,
+    load_tracks_from_csv,
+    save_song_tracks,
+)
+from .context import GrooveContext, Scope, detect_context
+from .downloader import (
+    download_song_stems,
+    regenerate_song_from_sources,
+    slice_audio_file,
 )
 from .scaffold import (
-    create_artist_readme,
-    create_album_scaffold,
-    create_song_scaffold,
     add_track_entry,
+    create_album_scaffold,
+    create_artist_readme,
+    create_song_scaffold,
 )
-from .study import get_groove_study, GROOVE_FOUNDATIONS
+from .study import GROOVE_FOUNDATIONS, get_groove_study
 
 
 def print_msg(msg: str):
@@ -60,7 +54,7 @@ def print_msg(msg: str):
         print(clean)
 
 
-def resolve_target_song(args, ctx: GrooveContext) -> Tuple[Optional[Song], Path]:
+def resolve_target_song(args, ctx: GrooveContext) -> tuple[Song | None, Path]:
     """
     Resolve targeted song and its directory from CLI args and context.
     Returns (song_object_or_None, song_directory_path).
@@ -265,10 +259,10 @@ def cmd_info(args):
                     t.get("duration", ""),
                 )
             console.print(table)
-        print_msg(f"\n[bold green]Commands for this song:[/bold green]")
-        print_msg(f"  groove open              # Open in Audacity")
-        print_msg(f"  groove chords            # View chord sheet (CSML)")
-        print_msg(f"  groove study             # Read groove & pocket breakdown\n")
+        print_msg("\n[bold green]Commands for this song:[/bold green]")
+        print_msg("  groove open              # Open in Audacity")
+        print_msg("  groove chords            # View chord sheet (CSML)")
+        print_msg("  groove study             # Read groove & pocket breakdown\n")
     else:
         print(f"\nSONG STUDY: {title} by {artist}")
         print(f"Directory: {song_dir}")
@@ -362,7 +356,7 @@ def cmd_tracks(args):
             table.add_row(*row)
         console.print(table)
     else:
-        print(f"\n===========================================================================================================")
+        print("\n===========================================================================================================")
         print(f" {title_str}")
         print("===========================================================================================================")
         print(f" {'#':<2} | {'STEM':<18} | {'OFFSET':<10} | {'DUR':<5} | {'TYPE':<14} | {'URL'}")
@@ -399,7 +393,7 @@ def cmd_open(args):
         sys.exit(1)
 
 
-def resolve_playback_audio(target: Optional[str], song_arg: Optional[str], ctx: GrooveContext) -> Tuple[Path, str, str]:
+def resolve_playback_audio(target: str | None, song_arg: str | None, ctx: GrooveContext) -> tuple[Path, str, str]:
     """
     Resolve target audio file, stem name, and title from CLI arguments and context.
     Returns (audio_path, stem_name, display_title).
@@ -517,12 +511,13 @@ def resolve_playback_audio(target: Optional[str], song_arg: Optional[str], ctx: 
 def cmd_play(args):
     """Play a track or stem with live spectrum visualization and waveform tracking."""
     import time
+
     from .player import (
         AudioPlayerManager,
         SpectrumMode,
         extract_waveform_envelope,
-        render_waveform_ascii,
         is_mpv_available,
+        render_waveform_ascii,
     )
 
     if not is_mpv_available():
@@ -570,7 +565,7 @@ def cmd_play(args):
     print_msg(f"\n[bold cyan]Playing:[/bold cyan] [bold white]{title}[/bold white]{key_hdr}")
     print_msg(f"[dim]File:[/dim] {audio_path}")
     print_msg(f"[dim]Visualizer Mode:[/dim] [magenta]{player.mode.value.upper()}[/magenta] ([dim]Press 'v' to cycle[/dim])")
-    print_msg(f"[dim]Controls:[/dim] [yellow]Space[/yellow]=Pause/Resume  [yellow]v[/yellow]=Mode  [yellow]q[/yellow]=Quit  [yellow]←/→[/yellow]=Seek ±5s\n")
+    print_msg("[dim]Controls:[/dim] [yellow]Space[/yellow]=Pause/Resume  [yellow]v[/yellow]=Mode  [yellow]q[/yellow]=Quit  [yellow]←/→[/yellow]=Seek ±5s\n")
     print_msg(wave_str)
     print_msg(scrub_str)
 
@@ -784,9 +779,9 @@ def cmd_regenerate(args):
 
     base_dir = Path(args.output) if args.output else None
     for sid in song_ids:
-        print_msg(f"\n[bold cyan]====================================================[/bold cyan]")
+        print_msg("\n[bold cyan]====================================================[/bold cyan]")
         print_msg(f"[bold cyan]Regenerating session for: {sid}[/bold cyan]")
-        print_msg(f"[bold cyan]====================================================[/bold cyan]")
+        print_msg("[bold cyan]====================================================[/bold cyan]")
         try:
             paths = regenerate_song_from_sources(
                 song_id=sid,
@@ -967,10 +962,10 @@ def cmd_new_song(args):
     print_msg(f"\n[bold green]Success![/bold green] Created song study for '{song_title}': {song_dir}")
     for k, p in created.items():
         print_msg(f"  - [cyan]{p.name}[/cyan]")
-    print_msg(f"\nNext steps:")
-    print_msg(f"  1. Add stems with 'groove add-track <url>'")
-    print_msg(f"  2. Run 'groove download' to fetch stems")
-    print_msg(f"  3. Run 'groove open' to align in Audacity\n")
+    print_msg("\nNext steps:")
+    print_msg("  1. Add stems with 'groove add-track <url>'")
+    print_msg("  2. Run 'groove download' to fetch stems")
+    print_msg("  3. Run 'groove open' to align in Audacity\n")
 
 
 def cmd_add_track(args):
@@ -1022,7 +1017,7 @@ def cmd_slice(args):
                 break
 
     if not input_audio or not input_audio.exists():
-        print_msg(f"Error: Input audio file not found. Specify --input <path>.")
+        print_msg("Error: Input audio file not found. Specify --input <path>.")
         sys.exit(1)
 
     out_dir = song_dir / (args.subfolder or "parsed_stems")
@@ -1033,9 +1028,10 @@ def cmd_slice(args):
 
 def cmd_inspect_video(args):
     """Inspect YouTube video for isolated tracks and chapter markers."""
-    from .stems_video import inspect_stems_video
-    from rich.table import Table
     from rich.panel import Panel
+    from rich.table import Table
+
+    from .stems_video import inspect_stems_video
 
     try:
         info = inspect_stems_video(args.url)

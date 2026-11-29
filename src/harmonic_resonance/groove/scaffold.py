@@ -3,15 +3,14 @@ scaffold.py - Template generator for artists, songs, tracks.csv, and CSML chord 
 """
 
 from pathlib import Path
-from typing import Dict, List, Optional
 
-from .catalog import TRACK_FIELDS, save_song_tracks, load_song_tracks
+from .catalog import load_song_tracks, save_song_tracks
 
 
 def create_artist_readme(
     artist_dir: Path,
     artist_name: str,
-    overview: Optional[str] = None,
+    overview: str | None = None,
     overwrite: bool = False,
 ) -> Path:
     """Generate an artist-level README.md describing the rhythm section and study goals."""
@@ -44,18 +43,18 @@ def create_album_scaffold(
     album_dir: Path,
     title: str,
     artist: str,
-    year: Optional[int] = None,
+    year: int | None = None,
     label: str = "Tamla / Motown",
-    studios: Optional[List[str]] = None,
-    producers: Optional[List[str]] = None,
-    key_gear: Optional[List[str]] = None,
-    description: Optional[str] = None,
+    studios: list[str] | None = None,
+    producers: list[str] | None = None,
+    key_gear: list[str] | None = None,
+    description: str | None = None,
     overwrite: bool = False,
-) -> Dict[str, Path]:
+) -> dict[str, Path]:
     """Generate album-level folder with README.md and album.yaml."""
     album_dir = Path(album_dir)
     album_dir.mkdir(parents=True, exist_ok=True)
-    created: Dict[str, Path] = {}
+    created: dict[str, Path] = {}
 
     readme_path = album_dir / "README.md"
     if not readme_path.exists() or overwrite:
@@ -112,12 +111,12 @@ def create_song_scaffold(
     tempo_bpm: float = 120.0,
     key: str = "C",
     time_signature: str = "4/4",
-    pocket_description: Optional[str] = None,
-    microtiming_notes: Optional[str] = None,
-    interlocking_rhythm: Optional[str] = None,
-    rehearsal_tips: Optional[List[str]] = None,
+    pocket_description: str | None = None,
+    microtiming_notes: str | None = None,
+    interlocking_rhythm: str | None = None,
+    rehearsal_tips: list[str] | None = None,
     overwrite: bool = False,
-) -> Dict[str, Path]:
+) -> dict[str, Path]:
     """
     Scaffold a complete song study folder:
     - README.md: Comprehensive study document with metadata and groove analysis
@@ -126,7 +125,7 @@ def create_song_scaffold(
     """
     song_dir = Path(song_dir)
     song_dir.mkdir(parents=True, exist_ok=True)
-    created: Dict[str, Path] = {}
+    created: dict[str, Path] = {}
 
     # 1. README.md
     readme_file = song_dir / "README.md"

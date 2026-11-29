@@ -4,7 +4,6 @@ Displays pocket summation, stem track breakdown, and context-aware rehearsal act
 """
 
 from pathlib import Path
-from typing import Optional
 
 from rich.text import Text
 from textual.app import ComposeResult
@@ -22,9 +21,8 @@ from ...audacity import (
 from ...catalog import load_song_tracks, save_song_tracks
 from ...context import GrooveContext, Scope, parse_duration_seconds
 from ...player import (
-    AudioPlayerManager,
-    SpectrumMode,
     MODE_LABELS,
+    AudioPlayerManager,
     extract_waveform_envelope,
     render_waveform_ascii,
 )
@@ -96,7 +94,7 @@ class SongScreen(Screen):
         self,
         tracks_dir: Path,
         artist_slug: str,
-        album_slug: Optional[str],
+        album_slug: str | None,
         song_slug: str,
     ) -> None:
         super().__init__()
@@ -116,13 +114,13 @@ class SongScreen(Screen):
         self.song_dir = self.ctx.find_song_dir(song_slug, artist_id=artist_slug, album_id=album_slug)
         self.tracks = []
         self.sibling_songs = []
-        self.current_sort_key: Optional[ColumnKey] = None
+        self.current_sort_key: ColumnKey | None = None
         self.current_sort_reverse: bool = False
 
         self.player_mgr = AudioPlayerManager.get_instance()
         self.current_waveform_peaks: list[float] = []
-        self.current_playing_file: Optional[Path] = None
-        self.current_playing_name: Optional[str] = None
+        self.current_playing_file: Path | None = None
+        self.current_playing_name: str | None = None
 
     def compose(self) -> ComposeResult:
         self.table = DataTable(id="stems-table")
@@ -241,7 +239,7 @@ class SongScreen(Screen):
     def on_unmount(self) -> None:
         self.player_mgr.stop()
 
-    def _find_stem_audio_file(self, track_num: str, stem_name: str) -> Optional[Path]:
+    def _find_stem_audio_file(self, track_num: str, stem_name: str) -> Path | None:
         """Find matching audio file on disk for a given track number or stem name."""
         if not self.song_dir or not self.song_dir.exists():
             return None
@@ -476,7 +474,7 @@ class SongScreen(Screen):
         if not self.table.columns:
             return
 
-        def handle_sort(selected_key: Optional[ColumnKey]) -> None:
+        def handle_sort(selected_key: ColumnKey | None) -> None:
             if not selected_key:
                 return
             reverse = not self.current_sort_reverse if self.current_sort_key == selected_key else True

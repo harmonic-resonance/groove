@@ -10,10 +10,9 @@ Hierarchy levels:
 """
 
 import csv
-import sys
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 
 class Scope(Enum):
@@ -49,11 +48,11 @@ class GrooveContext:
         self,
         scope: Scope,
         cwd: Path,
-        root_dir: Optional[Path] = None,
-        tracks_dir: Optional[Path] = None,
-        artist: Optional[str] = None,
-        album: Optional[str] = None,
-        song: Optional[str] = None,
+        root_dir: Path | None = None,
+        tracks_dir: Path | None = None,
+        artist: str | None = None,
+        album: str | None = None,
+        song: str | None = None,
     ):
         self.scope = scope
         self.cwd = cwd
@@ -64,19 +63,19 @@ class GrooveContext:
         self.song = song
 
     @property
-    def artist_dir(self) -> Optional[Path]:
+    def artist_dir(self) -> Path | None:
         if self.tracks_dir and self.artist:
             return self.tracks_dir / self.artist
         return None
 
     @property
-    def album_dir(self) -> Optional[Path]:
+    def album_dir(self) -> Path | None:
         if self.tracks_dir and self.artist and self.album:
             return self.tracks_dir / self.artist / self.album
         return None
 
     @property
-    def song_dir(self) -> Optional[Path]:
+    def song_dir(self) -> Path | None:
         if not self.tracks_dir or not self.artist or not self.song:
             return None
         if self.album:
@@ -89,7 +88,7 @@ class GrooveContext:
             return direct
         return None
 
-    def list_artists(self) -> List[str]:
+    def list_artists(self) -> list[str]:
         """List all existing artist directory slugs."""
         if not self.tracks_dir or not self.tracks_dir.exists():
             return []
@@ -99,7 +98,7 @@ class GrooveContext:
         ]
         return artists
 
-    def list_albums(self, artist: Optional[str] = None) -> List[Tuple[str, str]]:
+    def list_albums(self, artist: str | None = None) -> list[tuple[str, str]]:
         """
         List all albums as (artist_slug, album_slug) tuples.
         Detects folders containing subdirectories with tracks.csv or album.yaml.
@@ -110,7 +109,7 @@ class GrooveContext:
         from .catalog import get_album
 
         target_artists = [artist] if artist else self.list_artists()
-        albums: List[Tuple[str, str]] = []
+        albums: list[tuple[str, str]] = []
 
         for art in target_artists:
             art_dir = self.tracks_dir / art
@@ -132,9 +131,9 @@ class GrooveContext:
 
     def list_songs(
         self,
-        artist: Optional[str] = None,
-        album: Optional[str] = None,
-    ) -> List[Tuple[str, Optional[str], str]]:
+        artist: str | None = None,
+        album: str | None = None,
+    ) -> list[tuple[str, str | None, str]]:
         """
         List all songs as (artist_slug, album_slug_or_None, song_slug) tuples.
         Supports both 3-tier (tracks/<artist>/<album>/<song>) and
@@ -146,7 +145,7 @@ class GrooveContext:
         from .catalog import get_album
 
         target_artists = [artist] if artist else self.list_artists()
-        results: List[Tuple[str, Optional[str], str]] = []
+        results: list[tuple[str, str | None, str]] = []
 
         for art in target_artists:
             art_dir = self.tracks_dir / art
@@ -171,7 +170,7 @@ class GrooveContext:
                         continue
 
                     # Check if album has track order defined in album.yaml or CATALOG
-                    track_order: Dict[str, int] = {}
+                    track_order: dict[str, int] = {}
                     album_yaml_path = sub / "album.yaml"
                     if album_yaml_path.exists():
                         try:
@@ -211,10 +210,10 @@ class GrooveContext:
 
     def find_song_dir(
         self,
-        song_id: Union[str, Path],
-        artist_id: Optional[str] = None,
-        album_id: Optional[str] = None,
-    ) -> Optional[Path]:
+        song_id: str | Path,
+        artist_id: str | None = None,
+        album_id: str | None = None,
+    ) -> Path | None:
         """
         Locate the song directory for a given song ID slug.
         Searches across artist and album subfolders.
@@ -262,7 +261,7 @@ class GrooveContext:
 
         return None
 
-    def find_album_dir(self, album_id: str, artist_id: Optional[str] = None) -> Optional[Path]:
+    def find_album_dir(self, album_id: str, artist_id: str | None = None) -> Path | None:
         """Locate the directory for a given album slug."""
         if not self.tracks_dir or not self.tracks_dir.exists():
             return None
@@ -285,7 +284,7 @@ class GrooveContext:
     # SUMMATION DATA PROVIDERS (SEER NAVIGATOR PATTERN)
     # =========================================================================
 
-    def get_catalog_summary(self) -> Dict[str, Any]:
+    def get_catalog_summary(self) -> dict[str, Any]:
         """Aggregate catalog-wide statistics across all artists, albums, and songs."""
         artists = self.list_artists()
         albums = self.list_albums()
@@ -325,7 +324,7 @@ class GrooveContext:
             "local_files_count": local_files_count,
         }
 
-    def get_artist_summary(self, artist_slug: Optional[str] = None) -> Dict[str, Any]:
+    def get_artist_summary(self, artist_slug: str | None = None) -> dict[str, Any]:
         """Aggregate statistics for an artist."""
         target_artist = artist_slug or self.artist
         if not target_artist:
@@ -336,8 +335,8 @@ class GrooveContext:
 
         total_stems = 0
         total_duration_sec = 0.0
-        tempos: List[float] = []
-        keys: List[str] = []
+        tempos: list[float] = []
+        keys: list[str] = []
         projects_count = 0
         chords_count = 0
         studies_count = 0
@@ -377,9 +376,9 @@ class GrooveContext:
 
     def get_album_summary(
         self,
-        artist_slug: Optional[str] = None,
-        album_slug: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        artist_slug: str | None = None,
+        album_slug: str | None = None,
+    ) -> dict[str, Any]:
         """Aggregate statistics for an album."""
         target_art = artist_slug or self.artist
         target_alb = album_slug or self.album
@@ -391,8 +390,8 @@ class GrooveContext:
 
         total_stems = 0
         total_duration_sec = 0.0
-        tempos: List[float] = []
-        keys: List[str] = []
+        tempos: list[float] = []
+        keys: list[str] = []
         projects_count = 0
         chords_count = 0
 
@@ -413,7 +412,7 @@ class GrooveContext:
                 chords_count += 1
 
         # Load album.yaml if present
-        album_meta: Dict[str, Any] = {}
+        album_meta: dict[str, Any] = {}
         if alb_dir and (alb_dir / "album.yaml").exists():
             try:
                 import yaml
@@ -443,10 +442,10 @@ class GrooveContext:
 
     def get_song_summary(
         self,
-        song_slug: Optional[str] = None,
-        artist_slug: Optional[str] = None,
-        album_slug: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        song_slug: str | None = None,
+        artist_slug: str | None = None,
+        album_slug: str | None = None,
+    ) -> dict[str, Any]:
         """Extract detailed pocket and rehearsal readiness for a specific song."""
         target_song = song_slug or self.song
         target_art = artist_slug or self.artist
@@ -461,7 +460,7 @@ class GrooveContext:
 
         return self._read_song_quick_summary(song_dir)
 
-    def _read_song_quick_summary(self, song_dir: Path) -> Dict[str, Any]:
+    def _read_song_quick_summary(self, song_dir: Path) -> dict[str, Any]:
         """Internal helper to extract metrics from a song folder."""
         tracks_csv = song_dir / "tracks.csv"
         stems_count = 0
@@ -477,10 +476,8 @@ class GrooveContext:
                         stems_count += 1
                         dur = parse_duration_seconds(row.get("duration", 0.0))
                         off = float(row.get("start_offset", 0.0) or 0.0)
-                        if dur > ref_duration:
-                            ref_duration = dur
-                        if off > max_offset:
-                            max_offset = off
+                        ref_duration = max(ref_duration, dur)
+                        max_offset = max(max_offset, off)
                         if str(row.get("padded", "")).lower() in ("true", "1", "yes"):
                             offsets_padded = True
             except Exception:
@@ -548,7 +545,7 @@ class GrooveContext:
         )
 
 
-def detect_context(start_dir: Optional[Path] = None) -> GrooveContext:
+def detect_context(start_dir: Path | None = None) -> GrooveContext:
     """
     Inspect the working directory hierarchy to establish GrooveContext.
     Walks upward to locate repository root or tracks directory.
@@ -556,8 +553,8 @@ def detect_context(start_dir: Optional[Path] = None) -> GrooveContext:
     """
     cwd = (start_dir or Path.cwd()).resolve()
 
-    tracks_dir: Optional[Path] = None
-    root_dir: Optional[Path] = None
+    tracks_dir: Path | None = None
+    root_dir: Path | None = None
 
     curr = cwd
     while curr != curr.parent:

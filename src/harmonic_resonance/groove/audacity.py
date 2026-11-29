@@ -8,11 +8,11 @@ import shutil
 import sqlite3
 import struct
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
 
-from .catalog import Song, Stem
-from .downloader import get_song_directory, get_stem_filename
+from .catalog import Song
+from .downloader import get_song_directory
 
 
 def get_audio_duration(audio_path: Path) -> float:
@@ -31,7 +31,7 @@ def get_audio_duration(audio_path: Path) -> float:
         return float(res.stdout.strip())
 
 
-def extract_offsets_from_aup4(aup4_path: Path) -> Dict[str, float]:
+def extract_offsets_from_aup4(aup4_path: Path) -> dict[str, float]:
     """
     Extract track clip start offsets (in seconds) from an Audacity 4 .aup4 project database.
 
@@ -68,7 +68,7 @@ def extract_offsets_from_aup4(aup4_path: Path) -> Dict[str, float]:
     return offsets
 
 
-def calculate_relative_offsets(offsets: Dict[str, float], ref_key: str = "00_full_song") -> Dict[str, Dict[str, float]]:
+def calculate_relative_offsets(offsets: dict[str, float], ref_key: str = "00_full_song") -> dict[str, dict[str, float]]:
     """
     Calculate lead_in_trim and pad_delay relative to the reference track.
     
@@ -88,10 +88,10 @@ def calculate_relative_offsets(offsets: Dict[str, float], ref_key: str = "00_ful
 
 def pad_track_audio(
     input_file: Path,
-    output_file: Optional[Path] = None,
+    output_file: Path | None = None,
     start_offset: float = 0.0,
-    total_duration: Optional[float] = None,
-    logger: Optional[Callable[[str], None]] = None,
+    total_duration: float | None = None,
+    logger: Callable[[str], None] | None = None,
 ) -> Path:
     """
     Pad the start of an audio track by start_offset seconds, and optionally
@@ -146,10 +146,10 @@ def pad_track_audio(
 
 def pad_song_tracks(
     song_dir: Path,
-    start_offsets: Dict[str, float],
+    start_offsets: dict[str, float],
     backup_raw: bool = True,
-    logger: Optional[Callable[[str], None]] = None,
-) -> Dict[str, Path]:
+    logger: Callable[[str], None] | None = None,
+) -> dict[str, Path]:
     """
     Given captured start_offsets, pad the start of each track by its offset and pad
     the end so all tracks in song_dir have the exact same duration.
@@ -214,7 +214,7 @@ def pad_song_tracks(
 
 def generate_launch_script(
     song: Song,
-    base_dir: Optional[Path] = None,
+    base_dir: Path | None = None,
 ) -> Path:
     """
     Generate an executable shell script (launch.sh) to open Audacity 4 with
@@ -332,9 +332,9 @@ def find_audacity_binary() -> str:
 
 
 def launch_audacity(
-    target: Optional[Path] = None,
-    files: Optional[List[Path]] = None,
-    audacity_bin: Optional[str] = None,
+    target: Path | None = None,
+    files: list[Path] | None = None,
+    audacity_bin: str | None = None,
 ) -> subprocess.Popen:
     """
     Launch Audacity with a .lof session, .aup4 project, or list of audio track files.
@@ -379,8 +379,8 @@ def open_song_in_audacity(
     song_dir: Path,
     force_tracks: bool = False,
     force_project: bool = False,
-    audacity_bin: Optional[str] = None,
-    logger: Optional[Callable[[str], None]] = None,
+    audacity_bin: str | None = None,
+    logger: Callable[[str], None] | None = None,
 ) -> subprocess.Popen:
     """
     Open a song in Audacity:

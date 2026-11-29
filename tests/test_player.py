@@ -7,13 +7,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from harmonic_resonance.groove.player import (
+    MODE_LABELS,
+    SPECTRUM_CYCLE,
     AudioPlayerManager,
     MpvPlayer,
     SpectrumMode,
-    SPECTRUM_CYCLE,
-    MODE_LABELS,
-    get_lavfi_filter,
     extract_waveform_envelope,
+    get_lavfi_filter,
     render_waveform_ascii,
 )
 

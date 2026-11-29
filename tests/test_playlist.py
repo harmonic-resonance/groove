@@ -2,17 +2,17 @@
 test_playlist.py - Tests for YouTube playlist collection, credit parsing, and track ordering.
 """
 
-from pathlib import Path
 import tempfile
-import yaml
+from pathlib import Path
 
+import yaml
+from harmonic_resonance.groove.cli import build_parser
+from harmonic_resonance.groove.context import GrooveContext, Scope
 from harmonic_resonance.groove.playlist import (
-    slugify,
     format_duration,
     parse_youtube_description,
+    slugify,
 )
-from harmonic_resonance.groove.context import GrooveContext, Scope
-from harmonic_resonance.groove.cli import build_parser
 
 
 def test_slugify():

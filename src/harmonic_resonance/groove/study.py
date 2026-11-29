@@ -2,9 +2,7 @@
 study.py - Musicological groove theory, pocket mechanics, and rehearsal guides.
 """
 
-from typing import Dict
-from .catalog import Song, get_song
-
+from .catalog import get_song
 
 GROOVE_FOUNDATIONS = """
 # What Makes a Good Groove?

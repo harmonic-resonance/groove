@@ -4,16 +4,15 @@ Directly inspired by Seer Navigator (SessionsNavigator / TasksNavigator).
 """
 
 from pathlib import Path
-from typing import Optional
 
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container
 
-from ..context import GrooveContext, Scope, detect_context
-from .screens.catalog_screen import CatalogScreen
-from .screens.artist_screen import ArtistScreen
+from ..context import Scope, detect_context
 from .screens.album_screen import AlbumScreen
+from .screens.artist_screen import ArtistScreen
+from .screens.catalog_screen import CatalogScreen
 from .screens.song_screen import SongScreen
 
 
@@ -62,7 +61,7 @@ class GrooveNavigator(App):
         Binding("s", "sort_table", "Sort Table", show=True),
     ]
 
-    def __init__(self, start_dir: Optional[Path] = None, *args, **kwargs) -> None:
+    def __init__(self, start_dir: Path | None = None, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.start_dir = Path(start_dir or Path.cwd()).resolve()
         self.ctx = detect_context(self.start_dir)

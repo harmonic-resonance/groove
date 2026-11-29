@@ -4,7 +4,7 @@ catalog.py - Curated database of groove masterpieces and isolated stems.
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -13,10 +13,10 @@ class Stem:
     name: str
     display_name: str
     description: str
-    source_url: Optional[str] = None
-    query: Optional[str] = None
-    start_time: Optional[str] = None
-    end_time: Optional[str] = None
+    source_url: str | None = None
+    query: str | None = None
+    start_time: str | None = None
+    end_time: str | None = None
     gain_db: float = 0.0
     pan: float = 0.0  # -1.0 (full left) to +1.0 (full right)
 
@@ -27,8 +27,8 @@ class GrooveAnalysis:
     pocket_description: str
     microtiming_notes: str
     interlocking_rhythm: str
-    key_instruments: List[str] = field(default_factory=list)
-    rehearsal_tips: List[str] = field(default_factory=list)
+    key_instruments: list[str] = field(default_factory=list)
+    rehearsal_tips: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -42,13 +42,13 @@ class Song:
     tempo_bpm: float
     key: str
     time_signature: str
-    stems: List[Stem]
+    stems: list[Stem]
     analysis: GrooveAnalysis
-    youtube_playlist_url: Optional[str] = None
-    youtube_deconstruction_url: Optional[str] = None
-    deconstruction_slices: Optional[List[Dict]] = None
-    full_song_url: Optional[str] = None
-    track_number: Optional[int] = None
+    youtube_playlist_url: str | None = None
+    youtube_deconstruction_url: str | None = None
+    deconstruction_slices: list[dict] | None = None
+    full_song_url: str | None = None
+    track_number: int | None = None
 
 
 @dataclass
@@ -59,15 +59,15 @@ class Album:
     artist: str
     year: int
     label: str = "Tamla / Motown"
-    studios: List[str] = field(default_factory=list)
-    producers: List[str] = field(default_factory=list)
-    key_gear: List[str] = field(default_factory=list)
-    personnel: Dict[str, str] = field(default_factory=dict)
+    studios: list[str] = field(default_factory=list)
+    producers: list[str] = field(default_factory=list)
+    key_gear: list[str] = field(default_factory=list)
+    personnel: dict[str, str] = field(default_factory=dict)
     description: str = ""
-    tracks: List[Dict[str, Any]] = field(default_factory=list)
+    tracks: list[dict[str, Any]] = field(default_factory=list)
 
 
-ALBUMS: Dict[str, Album] = {
+ALBUMS: dict[str, Album] = {
     "music-of-my-mind": Album(
         id="music-of-my-mind",
         title="Music of My Mind",
@@ -126,7 +126,7 @@ ALBUMS: Dict[str, Album] = {
 }
 
 
-def get_album(album_id: str) -> Optional[Album]:
+def get_album(album_id: str) -> Album | None:
     """Retrieve an album by ID slug or title."""
     norm = album_id.lower().replace(" ", "-").replace("_", "-")
     if norm in ALBUMS:
@@ -137,7 +137,7 @@ def get_album(album_id: str) -> Optional[Album]:
     return None
 
 
-def list_albums(artist: Optional[str] = None) -> List[Album]:
+def list_albums(artist: str | None = None) -> list[Album]:
     """List all registered albums, optionally filtered by artist."""
     if artist:
         art_norm = artist.lower().replace(" ", "-")
@@ -146,7 +146,7 @@ def list_albums(artist: Optional[str] = None) -> List[Album]:
 
 
 # Curated Registry of Stevie Wonder's Grooviest Masterpieces
-CATALOG: Dict[str, Song] = {
+CATALOG: dict[str, Song] = {
     "superstition": Song(
         id="superstition",
         title="Superstition",
@@ -545,13 +545,13 @@ CATALOG: Dict[str, Song] = {
 }
 
 
-def get_song(song_id: str) -> Optional[Song]:
+def get_song(song_id: str) -> Song | None:
     """Retrieve a song from the catalog by its ID slug."""
     normalized = song_id.lower().replace(" ", "-").replace("_", "-")
     return CATALOG.get(normalized)
 
 
-def list_songs() -> List[Song]:
+def list_songs() -> list[Song]:
     """Return all songs in the catalog."""
     return list(CATALOG.values())
 
@@ -571,9 +571,9 @@ TRACK_FIELDS = [
 
 def get_song_tracks_csv_path(
     song_id: str,
-    artist_id: Optional[str] = None,
-    album_id: Optional[str] = None,
-) -> Optional[Path]:
+    artist_id: str | None = None,
+    album_id: str | None = None,
+) -> Path | None:
     """Find the per-song tracks.csv (or legacy sources.csv) path."""
     root_dir = Path(__file__).resolve().parent.parent.parent.parent
     tracks_dir = root_dir / "tracks"
@@ -621,12 +621,12 @@ def get_song_tracks_csv_path(
     return None
 
 
-def get_song_sources_csv_path(song_id: str) -> Optional[Path]:
+def get_song_sources_csv_path(song_id: str) -> Path | None:
     """Backwards compatibility alias for get_song_tracks_csv_path."""
     return get_song_tracks_csv_path(song_id)
 
 
-def load_song_tracks(song_dir: Path) -> List[Dict[str, str]]:
+def load_song_tracks(song_dir: Path) -> list[dict[str, str]]:
     """Load tracks for a specific song directory."""
     import csv
 
@@ -645,7 +645,7 @@ def load_song_tracks(song_dir: Path) -> List[Dict[str, str]]:
     return records
 
 
-def save_song_tracks(song_dir: Path, records: List[Dict[str, str]]) -> Path:
+def save_song_tracks(song_dir: Path, records: list[dict[str, str]]) -> Path:
     """Save tracks.csv for a specific song directory without redundant columns."""
     import csv
 
@@ -680,10 +680,10 @@ def save_song_tracks(song_dir: Path, records: List[Dict[str, str]]) -> Path:
 
 
 def load_tracks_from_csv(
-    csv_path: Optional[str] = None,
-    song_id: Optional[str] = None,
-    artist_id: Optional[str] = None,
-) -> List[Dict[str, str]]:
+    csv_path: str | None = None,
+    song_id: str | None = None,
+    artist_id: str | None = None,
+) -> list[dict[str, str]]:
     """Load track definitions from tracks.csv (or legacy sources.csv)."""
     import csv
 
@@ -773,12 +773,12 @@ def load_tracks_from_csv(
     return records
 
 
-def load_sources_from_csv(csv_path: Optional[str] = None, song_id: Optional[str] = None) -> List[Dict[str, str]]:
+def load_sources_from_csv(csv_path: str | None = None, song_id: str | None = None) -> list[dict[str, str]]:
     """Alias for load_tracks_from_csv."""
     return load_tracks_from_csv(csv_path=csv_path, song_id=song_id)
 
 
-def save_sources_to_csv(records: List[Dict[str, str]], csv_path: Optional[str] = None) -> Path:
+def save_sources_to_csv(records: list[dict[str, str]], csv_path: str | None = None) -> Path:
     """Save records back to tracks.csv for affected songs."""
     if csv_path:
         # Save explicitly to given path
@@ -792,7 +792,7 @@ def save_sources_to_csv(records: List[Dict[str, str]], csv_path: Optional[str] =
         return p
 
     # Group by song_id and save per song
-    by_song: Dict[str, List[Dict[str, str]]] = {}
+    by_song: dict[str, list[dict[str, str]]] = {}
     for r in records:
         sid = r.get("song_id")
         if sid:

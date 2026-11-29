@@ -3,12 +3,12 @@ test_navigator.py - Unit and pilot tests for GrooveNavigator TUI.
 """
 
 from pathlib import Path
-import pytest
 
+import pytest
 from harmonic_resonance.groove.navigator.app import GrooveNavigator
-from harmonic_resonance.groove.navigator.screens.catalog_screen import CatalogScreen
-from harmonic_resonance.groove.navigator.screens.artist_screen import ArtistScreen
 from harmonic_resonance.groove.navigator.screens.album_screen import AlbumScreen
+from harmonic_resonance.groove.navigator.screens.artist_screen import ArtistScreen
+from harmonic_resonance.groove.navigator.screens.catalog_screen import CatalogScreen
 from harmonic_resonance.groove.navigator.screens.song_screen import SongScreen
 from harmonic_resonance.groove.navigator.sort_modal import SortModal
 from harmonic_resonance.groove.navigator.viewers import ContentModal

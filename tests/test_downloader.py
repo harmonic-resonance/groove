@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harmonic_resonance.groove.catalog import get_song, Stem
+from harmonic_resonance.groove.catalog import Stem, get_song
 from harmonic_resonance.groove.downloader import (
     build_yt_dlp_command,
-    get_stem_filename,
     download_song_stems,
+    get_stem_filename,
     regenerate_song_from_sources,
 )
 
