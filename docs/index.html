@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>groove &#8212; HARMONIC resonance • groove</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=01f34227"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <link rel="canonical" href="https://harmonic-resonance.github.io/groove/index.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="groove">
+<h1>groove<a class="headerlink" href="#groove" title="Link to this heading">¶</a></h1>
+<p><strong>groove</strong> is a command-line environment and musicological toolkit dedicated to the empirical study, deconstruction, and rehearsal of rhythm section mechanics, pocket, and micro-timing.</p>
+<p>Part of the <a class="reference external" href="https://github.com/harmonic-resonance">harmonic-resonance</a> platform, <code class="docutils literal notranslate"><span class="pre">groove</span></code> manages isolated multitrack audio stems, captures timeline offsets from Audacity 4 projects, renders chord charts via Chord Sheet Markup Language (CSML), and organizes deep song studies across legendary rhythm sections.</p>
+<a class="reference external image-reference" href="https://github.com/harmonic-resonance/groove/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg" />
+</a>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Context-Aware Scoping</strong>: The CLI automatically detects where it is being run across a 4-tier hierarchy:
+- <strong>Song scope</strong> (inside <code class="docutils literal notranslate"><span class="pre">tracks/&lt;artist&gt;/&lt;album&gt;/&lt;song&gt;/</span></code>): commands like <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">info</span></code>, <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">study</span></code>, <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">chords</span></code>, <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">tracks</span></code>, <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">open</span></code>, <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">align</span></code>, and <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">pad</span></code> run directly on that song without requiring <code class="docutils literal notranslate"><span class="pre">--artist</span></code>, <code class="docutils literal notranslate"><span class="pre">--album</span></code>, or <code class="docutils literal notranslate"><span class="pre">--song</span></code> flags.
+- <strong>Album scope</strong> (inside <code class="docutils literal notranslate"><span class="pre">tracks/&lt;artist&gt;/&lt;album&gt;/</span></code>): commands like <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">new-song</span></code> automatically scope to that album, with album studio and gear context.
+- <strong>Artist scope</strong> (inside <code class="docutils literal notranslate"><span class="pre">tracks/&lt;artist&gt;/</span></code>): commands like <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">new-album</span></code> automatically scope to that artist.
+- <strong>Root scope</strong> (repository root or <code class="docutils literal notranslate"><span class="pre">tracks/</span></code>): operates across the complete catalog.</p></li>
+<li><p><strong>Interactive Textual TUI Navigator (``groove nav`` / ``groove``)</strong>:
+- Modeled directly on <code class="docutils literal notranslate"><span class="pre">geometor/seer-navigator</span></code>: delivers clean terminal navigation across the four-tier hierarchy.
+- 3-card summation metric header at each level (Catalog, Artist, Album, Song) displaying stems counts, total duration, projects present, chord charts, and studies.
+- Vim keybindings (<code class="docutils literal notranslate"><span class="pre">j</span></code>/<code class="docutils literal notranslate"><span class="pre">k</span></code> navigation, <code class="docutils literal notranslate"><span class="pre">l</span></code>/<code class="docutils literal notranslate"><span class="pre">Enter</span></code> drill-down, <code class="docutils literal notranslate"><span class="pre">h</span></code> pop-up, <code class="docutils literal notranslate"><span class="pre">s</span></code> sort table, <code class="docutils literal notranslate"><span class="pre">r</span></code> refresh).
+- Quick modal viewers on song level: <code class="docutils literal notranslate"><span class="pre">c</span></code> (view chord sheet), <code class="docutils literal notranslate"><span class="pre">u</span></code> (view study markdown), <code class="docutils literal notranslate"><span class="pre">o</span></code> (launch Audacity), <code class="docutils literal notranslate"><span class="pre">a</span></code> (align offsets), <code class="docutils literal notranslate"><span class="pre">p</span></code> (pad stems), <code class="docutils literal notranslate"><span class="pre">[</span></code> / <code class="docutils literal notranslate"><span class="pre">]</span></code> (previous/next song in album).
+- Context launch: running <code class="docutils literal notranslate"><span class="pre">groove</span></code> from inside any directory starts at that exact level while maintaining the full back-stack up to Catalog.</p></li>
+<li><p><strong>Native Audacity 4 Integration (``groove open``)</strong>:
+- Intelligently launches Audacity for rehearsal and study.
+- Automatically detects if a saved <code class="docutils literal notranslate"><span class="pre">&lt;song&gt;.aup4</span></code> Audacity project exists and opens it directly.
+- If no project file exists, automatically loads all numbered audio tracks (<code class="docutils literal notranslate"><span class="pre">00_*.wav</span></code>, <code class="docutils literal notranslate"><span class="pre">01_*.wav</span></code>, …) into Audacity in order at timeline <span class="math notranslate nohighlight">\(t=0\)</span>.
+- Completely replaces legacy shell launch scripts.</p></li>
+<li><p><strong>Self-Contained Song Studies</strong>: Every song in <code class="docutils literal notranslate"><span class="pre">tracks/&lt;artist&gt;/&lt;album&gt;/&lt;song&gt;/</span></code> contains:
+- <code class="docutils literal notranslate"><span class="pre">README.md</span></code>: In-depth musicological breakdown of tempo, key, meter, pocket feel, micro-timing, interlocking rhythms, and practice tips.
+- <code class="docutils literal notranslate"><span class="pre">tracks.csv</span></code>: Streamlined stem registry containing track numbers, stem names, display names, source URLs, video IDs, durations, source types, and start offsets.
+- <code class="docutils literal notranslate"><span class="pre">chords.csml</span></code>: Structured chord progression and lyrics in Chord Sheet Markup Language (CSML), compatible with <a class="reference external" href="https://github.com/harmonic-resonance/chordulator">harmonic-resonance/chordulator</a>.</p></li>
+<li><p><strong>Album Context &amp; Studio Profiles</strong>:
+- Each album in <code class="docutils literal notranslate"><span class="pre">tracks/&lt;artist&gt;/&lt;album&gt;/</span></code> contains an <code class="docutils literal notranslate"><span class="pre">album.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">README.md</span></code> capturing recording studios, associate producers, recording dates, and signature gear (TONTO, Clavinet D6, Mu-Tron III, Moog Bass).</p></li>
+<li><p><strong>Decoupled Alignment &amp; Track Equalization</strong>:
+- <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">align</span></code>: Inspects the SQLite database inside an Audacity 4 <code class="docutils literal notranslate"><span class="pre">.aup4</span></code> project, computes microsecond-accurate clip start offsets, and syncs them to <code class="docutils literal notranslate"><span class="pre">tracks.csv</span></code>.
+- <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">pad</span></code>: Uses <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> to insert start silence (<code class="docutils literal notranslate"><span class="pre">adelay</span></code>) and pad the tail (<code class="docutils literal notranslate"><span class="pre">apad</span></code>) so all stems share the exact same duration and sample count. Stems load at <span class="math notranslate nohighlight">\(t=0\)</span> in locked pocket immediately.</p></li>
+<li><p><strong>Zero Audio in Git &amp; On-Demand Regeneration</strong>:
+- Audio stems (<code class="docutils literal notranslate"><span class="pre">*.wav</span></code>, <code class="docutils literal notranslate"><span class="pre">*.mp3</span></code>, <code class="docutils literal notranslate"><span class="pre">*.flac</span></code>) and SQLite projects (<code class="docutils literal notranslate"><span class="pre">*.aup4*</span></code>) are strictly ignored in git.
+- All stems can be downloaded or regenerated from scratch at any time via <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">download</span></code> or <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">regenerate</span></code>.</p></li>
+<li><p><strong>Interactive Scaffolding</strong>:
+- Quickly scaffold new artists (<code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">new-artist</span></code>), albums (<code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">new-album</span></code>), song studies (<code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">new-song</span></code>), or add stems (<code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">add-track</span></code>).</p></li>
+</ul>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>Groove uses <a class="reference external" href="https://github.com/astral-sh/uv">uv</a> for Python package and tool management.</p>
+<p>Install globally as a CLI tool:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--editable<span class="w"> </span>.
+</pre></div>
+</div>
+<p>Or create and activate a local development virtual environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</pre></div>
+</div>
+<section id="external-dependencies">
+<h3>External Dependencies<a class="headerlink" href="#external-dependencies" title="Link to this heading">¶</a></h3>
+<p>Ensure you have <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> and <code class="docutils literal notranslate"><span class="pre">audacity</span></code> installed:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># On Debian / Ubuntu</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ffmpeg<span class="w"> </span>audacity
+</pre></div>
+</div>
+</section>
+</section>
+<section id="directory-structure">
+<h2>Directory Structure<a class="headerlink" href="#directory-structure" title="Link to this heading">¶</a></h2>
+<p>The catalog is organized hierarchically by artist, album, and song:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tracks/
+└── stevie-wonder/
+    ├── README.md                          # Artist overview &amp; rhythm section philosophy
+    ├── talking-book/
+    │   ├── album.yaml                     # Studio, gear, and producer metadata
+    │   ├── README.md                      # Album overview &amp; gear notes
+    │   └── superstition/
+    │       ├── README.md                  # Pocket breakdown, micro-timing, practice guide
+    │       ├── chords.csml                # CSML chord progression and lyrics
+    │       ├── tracks.csv                 # Stem registry, URLs, &amp; alignment offsets
+    │       ├── 00_full_song.wav           # Equalized reference mix (generated locally)
+    │       ├── 01_drums.wav               # Isolated drums (generated locally)
+    │       ├── 02_moog_bass.wav           # Moog synth bass (generated locally)
+    │       ├── 03_clavinet1.wav           # Clavinet 1 (generated locally)
+    │       ├── 04_clavinet2.wav           # Clavinet 2 (generated locally)
+    │       ├── 05_horns.wav               # Horn section (generated locally)
+    │       └── 06_vocals.wav              # Lead vocals (generated locally)
+    ├── innervisions/
+    │   ├── album.yaml
+    │   ├── higher-ground/
+    │   └── living-for-the-city/
+    └── songs-in-the-key-of-life/
+        ├── album.yaml
+        ├── sir-duke/
+        ├── i-wish/
+        └── isnt-she-lovely/
+</pre></div>
+</div>
+</section>
+<section id="cli-usage-workflow">
+<h2>CLI Usage &amp; Workflow<a class="headerlink" href="#cli-usage-workflow" title="Link to this heading">¶</a></h2>
+<section id="interactive-navigator-tui">
+<h3>Interactive Navigator (TUI)<a class="headerlink" href="#interactive-navigator-tui" title="Link to this heading">¶</a></h3>
+<p>Launch the visual interactive terminal navigator:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Launch interactive TUI at current folder scope</span>
+groove<span class="w"> </span>nav
+
+<span class="c1"># Or simply 'groove' in an interactive terminal</span>
+groove
+</pre></div>
+</div>
+</section>
+<section id="context-aware-song-workflow">
+<h3>Context-Aware Song Workflow<a class="headerlink" href="#context-aware-song-workflow" title="Link to this heading">¶</a></h3>
+<p>Navigate into any song directory to execute commands in-context without repetitive arguments:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tracks/stevie-wonder/higher-ground
+
+<span class="c1"># Inspect metadata and registered stems</span>
+groove<span class="w"> </span>info
+
+<span class="c1"># Read the groove pocket analysis and rehearsal guide</span>
+groove<span class="w"> </span>study
+
+<span class="c1"># View chord sheet and lyrics (CSML format)</span>
+groove<span class="w"> </span>chords
+
+<span class="c1"># View stem registry table with URLs and timing offsets</span>
+groove<span class="w"> </span>tracks
+
+<span class="c1"># Open directly in Audacity 4</span>
+groove<span class="w"> </span>open
+
+<span class="c1"># Extract alignment offsets from higher-ground.aup4 into tracks.csv</span>
+groove<span class="w"> </span>align<span class="w"> </span>--save
+
+<span class="c1"># Pad start offsets and equalize all track lengths</span>
+groove<span class="w"> </span>pad
+</pre></div>
+</div>
+</section>
+<section id="artist-scope-commands">
+<h3>Artist Scope Commands<a class="headerlink" href="#artist-scope-commands" title="Link to this heading">¶</a></h3>
+<p>Navigate into an artist directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tracks/stevie-wonder
+
+<span class="c1"># List all studies for Stevie Wonder</span>
+groove<span class="w"> </span>list
+
+<span class="c1"># Scaffold a new song under Stevie Wonder</span>
+groove<span class="w"> </span>new-song<span class="w"> </span><span class="s2">"living-for-the-city"</span><span class="w"> </span>--title<span class="w"> </span><span class="s2">"Living for the City"</span><span class="w"> </span>--bpm<span class="w"> </span><span class="m">99</span><span class="w"> </span>--key<span class="w"> </span><span class="s2">"F#m"</span>
+</pre></div>
+</div>
+</section>
+<section id="repository-wide-commands">
+<h3>Repository-Wide Commands<a class="headerlink" href="#repository-wide-commands" title="Link to this heading">¶</a></h3>
+<p>From the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># List all groove studies across all artists</span>
+groove<span class="w"> </span>list
+
+<span class="c1"># Create a new artist</span>
+groove<span class="w"> </span>new-artist<span class="w"> </span><span class="s2">"marvin-gaye"</span><span class="w"> </span>--name<span class="w"> </span><span class="s2">"Marvin Gaye"</span>
+
+<span class="c1"># Create a new song study</span>
+groove<span class="w"> </span>new-song<span class="w"> </span><span class="s2">"whats-going-on"</span><span class="w"> </span>--artist<span class="w"> </span><span class="s2">"marvin-gaye"</span><span class="w"> </span>--title<span class="w"> </span><span class="s2">"What's Going On"</span><span class="w"> </span>--bpm<span class="w"> </span><span class="m">100</span><span class="w"> </span>--key<span class="w"> </span><span class="s2">"E"</span>
+
+<span class="c1"># Register an isolated track URL into tracks.csv</span>
+groove<span class="w"> </span>add-track<span class="w"> </span><span class="s2">"bass"</span><span class="w"> </span><span class="s2">"James Jamerson Bass"</span><span class="w"> </span><span class="s2">"https://www.youtube.com/watch?v=..."</span><span class="w"> </span>--song<span class="w"> </span>whats-going-on<span class="w"> </span>--artist<span class="w"> </span>marvin-gaye
+
+<span class="c1"># Regenerate audio stems from scratch</span>
+groove<span class="w"> </span>regenerate<span class="w"> </span>higher-ground<span class="w"> </span>--artist<span class="w"> </span>stevie-wonder
+</pre></div>
+</div>
+</section>
+</section>
+<section id="rehearsal-with-audacity">
+<h2>Rehearsal with Audacity<a class="headerlink" href="#rehearsal-with-audacity" title="Link to this heading">¶</a></h2>
+<p>Running <code class="docutils literal notranslate"><span class="pre">groove</span> <span class="pre">open</span></code> loads the session directly into Audacity:</p>
+<ul class="simple">
+<li><p><strong>Mute stems</strong> (<code class="docutils literal notranslate"><span class="pre">M</span></code>) to play that instrument live in the pocket with the original band (e.g., mute bass to rehearse your basslines against Stevie’s drums and clavinet).</p></li>
+<li><p><strong>Solo stems</strong> (<code class="docutils literal notranslate"><span class="pre">S</span></code>) to isolate micro-articulations, ghost notes, and subtle phrasing.</p></li>
+<li><p><strong>Loop sections</strong> to build muscle memory around complex licks.</p></li>
+<li><p><strong>Slow down tempo</strong> (via Audacity’s <em>Change Tempo</em> effect) to dissect intricate 16th-note subdivisions without shifting pitch.</p></li>
+</ul>
+</section>
+<section id="contributing">
+<h2>Contributing<a class="headerlink" href="#contributing" title="Link to this heading">¶</a></h2>
+<p>Contributions are welcome! Please submit issues or pull requests at <a class="reference external" href="https://github.com/harmonic-resonance/groove/issues">https://github.com/harmonic-resonance/groove/issues</a>.</p>
+</section>
+<section id="license">
+<h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">groove</span></code> is released under the MIT License.</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="#">HARMONIC resonance • groove</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="#">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, HARMONIC resonance.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
